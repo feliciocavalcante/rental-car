@@ -17,17 +17,56 @@ let cars = []
 app.get('/cars', async (req, res) => {
   // ira retornar uma lista de carros com status 200
   const allCars = await prisma.car.findMany()
-  
-  
+
+
   res.status(200).json(allCars)
 
 })
 
 
-app.post('/cars', ( req, res) => {
+app.post('/cars', async (req, res) => {
   console.log(req.body)
-    const car ={
-        name:req.body.name,
+  const car = {
+    name: req.body.name,
+    category: req.body.category,
+    seats: req.body.seats,
+    price: req.body.price,
+    transmission: req.body.transmission,
+    fuel: req.body.fuel,
+    image: req.body.image,
+    available: req.body.available,
+  }
+  // ira retornar o carro adicionado com status 201
+
+  const newCar = await prisma.car.create({
+    data: car
+
+  })
+  res.status(201).json(newCar)
+
+})
+
+app.delete('/cars/:id', async (req, res) => {
+  try {
+    const deletedCar = await prisma.car.delete({
+      where: {
+        id: req.params.id
+      }
+    })
+    res.status(200).json(deletedCar)
+  } catch (error) {
+    res.status(404).json({ error: 'Car not foubd' })
+  }
+})
+
+app.put('/cars/:id', async (req, res) => {
+  try {
+    const updatedCar = await prisma.car.update({
+      where: {
+        id: req.params.id
+      },
+      data: {
+        name: req.body.name,
         category: req.body.category,
         seats: req.body.seats,
         price: req.body.price,
@@ -35,13 +74,13 @@ app.post('/cars', ( req, res) => {
         fuel: req.body.fuel,
         image: req.body.image,
         available: req.body.available,
-    }
-    // ira retornar o carro adicionado com status 201
-
-    cars.push(car)
-    res.status(201).json(car)
-
-}) 
+      }
+    })
+    res.status(200).json(updatedCar)
+  } catch (error) {
+    res.status(404).json({ error: 'Car not foubd' })
+  }
+})
 
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`)
